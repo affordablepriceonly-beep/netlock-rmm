@@ -1,0 +1,6 @@
+[Unit]
+Description=Keep NetLock stack running
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/netlock-watchdog.sh

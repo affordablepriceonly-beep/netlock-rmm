@@ -1,0 +1,38 @@
+# Secrets and credentials
+.secrets
+*.pass
+.env
+*.env
+
+# Private keys and certificates
+*.key
+*.pem
+*.pfx
+*.p12
+certificates/
+nginx-ssl-remote/
+
+# MySQL data
+current-deployment/mysql/
+backup/config/letsencrypt/archive/
+backup/config/letsencrypt/live/
+backup/config/letsencrypt/renewal/
+
+# Databases
+*.sql
+*.sql.gz
+
+# Large binary artifacts exceeding GitHub limits
+backup/config/netlock-repo.tar.gz
+current-deployment/server/internal/package.zip
+current-deployment/server/internal/packages/netlock_core/*.zip.encrypted
+
+# Old deployment (embedded git repo)
+old-deployment/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

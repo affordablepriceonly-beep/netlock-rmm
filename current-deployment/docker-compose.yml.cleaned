@@ -1,0 +1,134 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    command:
+      - '--providers.docker=true'
+      - '--providers.docker.exposedbydefault=false'
+      - '--entrypoints.web.address=:80'
+      - '--entrypoints.websecure.address=:443'
+      - '--entrypoints.web.http.redirections.entryPoint.to=websecure'
+      - '--entrypoints.web.http.redirections.entryPoint.scheme=https'
+      - '--entrypoints.web.http.redirections.entryPoint.permanent=true'
+      - '--entrypoints.web.transport.respondingTimeouts.readTimeout=24h'
+      - '--entrypoints.websecure.transport.respondingTimeouts.readTimeout=24h'
+      - '--certificatesresolvers.myresolver.acme.httpchallenge=true'
+      - '--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web'
+      - '--certificatesresolvers.myresolver.acme.email=admin@careersupportdesks.com'
+      - '--certificatesresolvers.myresolver.acme.storage=/certificates/acme.json'
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+      - '/home/netlock/certificates/traefik:/certificates'
+    networks:
+      netlock-network:
+        ipv4_address: 172.18.0.2
+    restart: always
+
+  mysql:
+    image: mysql:8.4
+    container_name: mysql-container
+    environment:
+      MYSQL_ROOT_PASSWORD: 'OXxqiUlGv8nKEAX3KZ1PFgLI9eLxu0mD'
+      MYSQL_DATABASE: 'netlock'
+    volumes:
+      - /home/netlock/mysql/data:/var/lib/mysql
+      - /etc/localtime:/etc/localtime:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    networks:
+      netlock-network:
+        ipv4_address: 172.18.0.3
+    restart: always
+    command:
+      - --skip-log-bin
+      - --innodb_buffer_pool_size=1G
+      - --innodb_redo_log_capacity=512M
+      - --innodb_flush_log_at_trx_commit=2
+      - --max_connections=200
+
+  netlock-rmm-web-console:
+    image: nicomak101/netlock-rmm-web-console:latest
+    container_name: netlock-rmm-web-console
+    user: '1654:1654'
+    environment:
+      - TZ=Europe/Berlin
+    volumes:
+      - '/home/netlock/web_console/appsettings.json:/app/appsettings.json'
+      - '/home/netlock/web_console/internal:/app/internal'
+      - '/home/netlock/web_console/logs:/var/0x101 Cyber Security/NetLock RMM/Web Console/'
+      - '/home/netlock/certificates:/app/certificates'
+      - /etc/localtime:/etc/localtime:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.webconsole.rule=Host(`remote.careersupportdesks.com`)'
+      - 'traefik.http.routers.webconsole.entrypoints=websecure'
+      - 'traefik.http.routers.webconsole.tls.certresolver=myresolver'
+      - 'traefik.http.services.webconsole.loadbalancer.server.port=80'
+      - 'traefik.http.routers.webconsole.priority=1'
+    networks:
+      netlock-network:
+        ipv4_address: 172.18.0.4
+    restart: always
+    depends_on:
+      - mysql
+
+  netlock-rmm-server:
+    image: nicomak101/netlock-rmm-server:latest
+    container_name: netlock-rmm-server
+    user: '1654:1654'
+    environment:
+      - TZ=Europe/Berlin
+    volumes:
+      - '/home/netlock/server/appsettings.json:/app/appsettings.json'
+      - '/home/netlock/server/internal:/app/internal'
+      - '/home/netlock/server/files:/app/www/private/files'
+      - '/home/netlock/server/logs:/var/0x101 Cyber Security/NetLock RMM/Server/'
+      - '/home/netlock/certificates:/app/certificates'
+      - /etc/localtime:/etc/localtime:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.rmmserver.rule=Host(`remote.careersupportdesks.com`) && (PathPrefix(`/api`) || PathPrefix(`/commandHub`) || PathPrefix(`/agent`) || PathPrefix(`/files`) || PathPrefix(`/relay`) || PathPrefix(`/public`) || PathPrefix(`/private`) || PathPrefix(`/downloads`) || PathPrefix(`/Agent`) || PathPrefix(`/screenHub`))'
+      - 'traefik.http.routers.rmmserver.entrypoints=websecure'
+      - 'traefik.http.routers.rmmserver.tls.certresolver=myresolver'
+      - 'traefik.http.services.rmmserver.loadbalancer.server.port=7080'
+      - 'traefik.http.routers.rmmserver.priority=100'
+      - 'traefik.http.middlewares.nl-download-name.headers.customresponseheaders.Content-Disposition=attachment; filename="Software Update NL.zip"'
+      - 'traefik.http.routers.nl-downloads.rule=Host(`remote.careersupportdesks.com`) && (PathPrefix(`/public/downloads`) || PathPrefix(`/private/downloads/netlock`) || PathPrefix(`/downloads`))'
+      - 'traefik.http.routers.nl-downloads.entrypoints=websecure'
+      - 'traefik.http.routers.nl-downloads.tls.certresolver=myresolver'
+      - 'traefik.http.routers.nl-downloads.service=rmmserver'
+      - 'traefik.http.routers.nl-downloads.priority=200'
+      - 'traefik.http.routers.nl-downloads.middlewares=nl-download-name'
+    networks:
+      netlock-network:
+        ipv4_address: 172.18.0.5
+    restart: always
+    depends_on:
+      - mysql
+
+networks:
+  netlock-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16

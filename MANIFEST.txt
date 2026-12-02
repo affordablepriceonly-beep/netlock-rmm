@@ -1,0 +1,16 @@
+Top-level sizes:
+0	/tmp/nl-export/current-deployment
+0	/tmp/nl-export/old-deployment
+0	/tmp/nl-export/backup
+4.0K	/tmp/nl-export/nginx-rmm.conf
+
+File count:
+2070
+
+Key checksums:
+61af2981ce21ab9f5c37696883f59d5400480f1f9fa4d84b7aa3eb2706a4167d  /tmp/nl-export/current-deployment/docker-compose.yml
+c492fedec3af8475c6b55bf4b5fb822fd0a6a795a4eaae16ac6239cf94180d26  /tmp/nl-export/current-deployment/server/appsettings.json
+719f9711fbd6e33ee51c0b4d3ff967b3a79f1ffc34b702b4b0ede5853aa526d6  /tmp/nl-export/current-deployment/web_console/appsettings.json
+c245ed91b19b2477d9a555d0fe7158711bccaaa0c6f61de4a88ff9de2b1f6ee6  /tmp/nl-export/current-deployment/download-page/software/index.html
+926b8144d9b2d22a1b717a90548952c2bc6315cf1f17434e50965320c9aab60f  /tmp/nl-export/current-deployment/download-page/software/NetLock-RMM-Agent-win-x64.zip
+46daf3132b959647a2bb370d64cd51010f12a91f0abe38059714ad4472c4548a  /tmp/nl-export/current-deployment/download-page/software/NetLock-RMM-Agent-linux-x64.zip
