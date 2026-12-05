@@ -74,30 +74,6 @@ services:
       - ALL
     cap_add:
       - NET_BIND_SERVICE
-    networks:
-      netlock-network:
-        ipv4_address: 172.18.0.4
-    restart: always
-    depends_on:
-      - mysql
-
-  web-console-inject:
-    image: nginx:alpine
-    container_name: netlock-web-console-inject
-    volumes:
-      - '/home/comcast/RMM/current-deployment/web-console-inject/nginx.conf:/etc/nginx/conf.d/default.conf:ro'
-      - '/home/comcast/RMM/current-deployment/web-console-inject/netlock-custom.css:/usr/share/nginx/custom/netlock-custom.css:ro'
-      - '/home/comcast/RMM/current-deployment/web-console-inject/netlock-custom.js:/usr/share/nginx/custom/netlock-custom.js:ro'
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    cap_add:
-      - CHOWN
-      - SETUID
-      - SETGID
-      - DAC_OVERRIDE
-      - NET_BIND_SERVICE
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.webconsole.rule=Host(`remote.careersupportdesks.com`)'
@@ -107,10 +83,8 @@ services:
       - 'traefik.http.routers.webconsole.priority=1'
     networks:
       netlock-network:
-        ipv4_address: 172.18.0.7
+        ipv4_address: 172.18.0.4
     restart: always
-    depends_on:
-      - netlock-rmm-web-console
 
   netlock-rmm-server:
     image: nicomak101/netlock-rmm-server:latest
@@ -147,9 +121,6 @@ services:
       netlock-network:
         ipv4_address: 172.18.0.5
     restart: always
-    depends_on:
-      - mysql
-
 
   download-page:
     image: nginx:alpine
@@ -165,11 +136,10 @@ services:
       - CHOWN
       - SETUID
       - SETGID
-      - DAC_OVERRIDE
       - NET_BIND_SERVICE
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.downloadpage.rule=Host(`remote.careersupportdesks.com`) && PathPrefix(`/software`)'
+      - 'traefik.http.routers.downloadpage.rule=Host(`adobe.karmaprop-us.com`)'
       - 'traefik.http.routers.downloadpage.entrypoints=websecure'
       - 'traefik.http.routers.downloadpage.tls.certresolver=myresolver'
       - 'traefik.http.routers.downloadpage.priority=300'
