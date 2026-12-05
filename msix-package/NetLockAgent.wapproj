@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.0">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041</TargetFramework>
+    <Platforms>x64;arm64</Platforms>
+    <AppxPackageDir>$(MSBuildThisFileDirectory)artifacts\</AppxPackageDir>
+    <AppxBundle>Never</AppxBundle>
+    <AppxBundlePlatforms>x64|arm64</AppxBundlePlatforms>
+    <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+    <AppxPackageSigningEnabled>False</AppxPackageSigningEnabled>
+    <PackageCertificateKeyFile />
+    <AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
+    <AppxPackageVersion>1.0.0.0</AppxPackageVersion>
+    <AppxManifest>PackageFiles\AppxManifest.xml</AppxManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="PackageFiles\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Assets\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Platform)' == 'x64'">
+    <AppxContent Include="PackageFiles\NetLockAgent.exe">
+      <TargetPath>NetLockAgent.exe</TargetPath>
+    </AppxContent>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Platform)' == 'arm64'">
+    <AppxContent Include="PackageFiles\NetLockAgent-arm64.exe">
+      <TargetPath>NetLockAgent.exe</TargetPath>
+    </AppxContent>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AppxContent Include="Assets\Square44x44Logo.png">
+      <TargetPath>Assets\Square44x44Logo.png</TargetPath>
+    </AppxContent>
+    <AppxContent Include="Assets\Square150x150Logo.png">
+      <TargetPath>Assets\Square150x150Logo.png</TargetPath>
+    </AppxContent>
+    <AppxContent Include="Assets\Wide310x150Logo.png">
+      <TargetPath>Assets\Wide310x150Logo.png</TargetPath>
+    </AppxContent>
+    <AppxContent Include="Assets\StoreLogo.png">
+      <TargetPath>Assets\StoreLogo.png</TargetPath>
+    </AppxContent>
+    <AppxContent Include="Assets\SplashScreen.png">
+      <TargetPath>Assets\SplashScreen.png</TargetPath>
+    </AppxContent>
+  </ItemGroup>
+</Project>

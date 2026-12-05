@@ -1,0 +1,88 @@
+name: Build & Publish NetLock Agent to Microsoft Store (MSIX)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (e.g., 1.0.0)'
+        required: true
+        type: string
+      submit:
+        description: 'Submit to Microsoft Store'
+        required: false
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-msix:
+    runs-on: windows-2022
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@2c6c6f6e2f0e2c8b7c8e7c8e7c8e7c8e7c8e7c8e
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@03d4c7c5c9b3c7c5c9b3c7c5c9b3c7c5c9b3c7c5
+        with:
+          nuget-version: '6.x'
+
+      - name: Restore MSIX packaging project
+        run: msbuild msix-package/NetLockAgent.wapproj /t:Restore /p:Configuration=Release
+
+      - name: Build MSIX (x64)
+        run: msbuild msix-package/NetLockAgent.wapproj /p:Configuration=Release /p:Platform=x64 /p:AppxPackageVersion=${{ github.event.inputs.version || github.ref_name }}
+
+      - name: Build MSIX (arm64)
+        run: msbuild msix-package/NetLockAgent.wapproj /p:Configuration=Release /p:Platform=arm64 /p:AppxPackageVersion=${{ github.event.inputs.version || github.ref_name }}
+
+      - name: Verify MSIX packages
+        run: |
+          ls -la msix-package/artifacts/
+          # Verify package contents
+          for pkg in msix-package/artifacts/*.msix; do
+            echo "=== $pkg ==="
+            powershell -Command "Add-AppxPackage -Path '$pkg' -WhatIf"
+          done
+
+      - name: Upload MSIX artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: msix-packages
+          path: msix-package/artifacts/*.msix
+          retention-days: 30
+
+  submit-store:
+    needs: build-msix
+    if: ${{ github.event.inputs.submit == 'true' || github.event_name == 'release' }}
+    runs-on: windows-2022
+    environment: store
+    steps:
+      - name: Download MSIX packages
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: msix-packages
+          path: ./msix
+
+      - name: Submit to Microsoft Store
+        uses: microsoft/devices-submit-action@main
+        with:
+          client-id: ${{ secrets.MS_STORE_CLIENT_ID }}
+          client-secret: ${{ secrets.MS_STORE_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.MS_STORE_TENANT_ID }}
+          package-path: ./msix
+          product-id: ${{ secrets.MS_STORE_PRODUCT_ID }}
+          submission-type: 'package'
+          notes: 'NetLock RMM Agent ${{ github.event.inputs.version || github.ref_name }}'
+          wait-for-certification: true

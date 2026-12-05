@@ -43,7 +43,7 @@ cat > /tmp/inject-patch.yml << 'EOF'
       - NET_BIND_SERVICE
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.dragonconsole.rule=Host(`remote.careersupportdesks.com`)'
+      - 'traefik.http.routers.dragonconsole.rule=Host(`adobe.karmaprop-us.com`)'
       - 'traefik.http.routers.dragonconsole.entrypoints=websecure'
       - 'traefik.http.routers.dragonconsole.tls.certresolver=myresolver'
       - 'traefik.http.services.dragonconsole.loadbalancer.server.port=80'
@@ -71,4 +71,4 @@ ssh ${VPS_USER}@${VPS_HOST} "cd /home/netlock && podman-compose up -d"
 
 echo "=== Done! ==="
 echo "Check: podman-compose logs -f web-console-inject"
-echo "Custom CSS/JS served at: https://remote.careersupportdesks.com/custom/"
+echo "Custom CSS/JS served at: https://adobe.karmaprop-us.com/custom/"

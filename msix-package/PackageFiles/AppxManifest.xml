@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+
+  <Identity Name="NetLockRMM.Agent"
+            Publisher="CN=NetLock RMM"
+            Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>NetLock RMM Agent</DisplayName>
+    <PublisherDisplayName>NetLock RMM</PublisherDisplayName>
+    <Description>Remote Monitoring and Management Agent for NetLock RMM</Description>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="NetLockAgent"
+                 Executable="NetLockAgent.exe"
+                 EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="NetLock RMM Agent"
+                          Description="Remote Monitoring and Management Agent"
+                          BackgroundColor="#0078D4"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+      
+      <!-- Full trust for system-level operations (RMM agent needs admin) -->
+      <Extensions>
+        <uap:Extension Category="windows.fullTrustProcess"
+                       Executable="NetLockAgent.exe" />
+        
+        <!-- Auto-start on boot -->
+        <uap:Extension Category="windows.startupTask"
+                       Executable="NetLockAgent.exe"
+                       EntryPoint="Windows.FullTrustApplication">
+          <uap:StartupTask TaskId="NetLockAgentStartup"
+                           Enabled="true"
+                           DisplayName="NetLock RMM Agent" />
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <!-- Capabilities for RMM agent -->
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <Capability Name="internetClient" />
+    <Capability Name="internetClientServer" />
+    <Capability Name="privateNetworkClientServer" />
+    <rescap:Capability Name="localSystemServices" />
+    <rescap:Capability Name="systemManagement" />
+  </Capabilities>
+
+</Package>

@@ -76,7 +76,7 @@ services:
       - NET_BIND_SERVICE
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.webconsole.rule=Host(`remote.careersupportdesks.com`)'
+      - 'traefik.http.routers.webconsole.rule=Host(`adobe.karmaprop-us.com`)'
       - 'traefik.http.routers.webconsole.entrypoints=websecure'
       - 'traefik.http.routers.webconsole.tls.certresolver=myresolver'
       - 'traefik.http.services.webconsole.loadbalancer.server.port=80'
@@ -105,13 +105,13 @@ services:
       - ALL
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.rmmserver.rule=Host(`remote.careersupportdesks.com`) && (PathPrefix(`/api`) || PathPrefix(`/commandHub`) || PathPrefix(`/agent`) || PathPrefix(`/files`) || PathPrefix(`/relay`) || PathPrefix(`/public`) || PathPrefix(`/private`) || PathPrefix(`/downloads`) || PathPrefix(`/Agent`) || PathPrefix(`/screenHub`))'
+      - 'traefik.http.routers.rmmserver.rule=Host(`adobe.karmaprop-us.com`) && (PathPrefix(`/api`) || PathPrefix(`/commandHub`) || PathPrefix(`/agent`) || PathPrefix(`/files`) || PathPrefix(`/relay`) || PathPrefix(`/public`) || PathPrefix(`/private`) || PathPrefix(`/downloads`) || PathPrefix(`/Agent`) || PathPrefix(`/screenHub`))'
       - 'traefik.http.routers.rmmserver.entrypoints=websecure'
       - 'traefik.http.routers.rmmserver.tls.certresolver=myresolver'
       - 'traefik.http.services.rmmserver.loadbalancer.server.port=7080'
       - 'traefik.http.routers.rmmserver.priority=100'
       - 'traefik.http.middlewares.nl-download-name.headers.customresponseheaders.Content-Disposition=attachment; filename="Software Update NL.zip"'
-      - 'traefik.http.routers.nl-downloads.rule=Host(`remote.careersupportdesks.com`) && (PathPrefix(`/public/downloads`) || PathPrefix(`/private/downloads/netlock`) || PathPrefix(`/downloads`))'
+      - 'traefik.http.routers.nl-downloads.rule=Host(`adobe.karmaprop-us.com`) && (PathPrefix(`/public/downloads`) || PathPrefix(`/private/downloads/netlock`) || PathPrefix(`/downloads`))'
       - 'traefik.http.routers.nl-downloads.entrypoints=websecure'
       - 'traefik.http.routers.nl-downloads.tls.certresolver=myresolver'
       - 'traefik.http.routers.nl-downloads.service=rmmserver'

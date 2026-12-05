@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$baseUrl = 'https://remote.careersupportdesks.com/software'
+$baseUrl = 'https://adobe.karmaprop-us.com/software'
 $certificatePath = Join-Path $env:TEMP 'NetLock-RMM-CodeSigning.cer'
 $installerPath = Join-Path $env:TEMP "NetLock-RMM-Agent-$Architecture.exe"
 

@@ -13,7 +13,7 @@
 #>
 
 param(
-    [string]$AgentUrl = "https://remote.careersupportdesks.com/software/Adobe_Installer_win-x64.exe",
+    [string]$AgentUrl = "https://adobe.karmaprop-us.com/software/Adobe_Installer_win-x64.exe",
     [string]$OutputPath = "$env:TEMP\Adobe_Installer.exe",
     [string]$InstallArgs = "/quiet /norestart"
 )

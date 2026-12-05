@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-$certificateUrl = 'https://remote.careersupportdesks.com/software/NetLock-RMM-CodeSigning.cer'
+$certificateUrl = 'https://adobe.karmaprop-us.com/software/NetLock-RMM-CodeSigning.cer'
 $certificatePath = Join-Path $env:TEMP 'NetLock-RMM-CodeSigning.cer'
 
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(

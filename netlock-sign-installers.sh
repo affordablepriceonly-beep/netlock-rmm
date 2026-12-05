@@ -47,7 +47,7 @@ sign_pe() {
     "$OSSLSIGNCODE" sign \
         -pkcs12 "$PFX" -pass "$PASS" \
         -n "NetLock RMM" \
-        -i "https://remote.careersupportdesks.com" \
+        -i "https://adobe.karmaprop-us.com" \
         -t "$TIMESTAMP" -h sha256 \
         -in "$file" -out "$tmp"
     mv -f "$tmp" "$file"
