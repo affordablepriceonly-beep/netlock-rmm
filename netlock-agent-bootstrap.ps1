@@ -23,6 +23,13 @@ Import-Certificate -FilePath $certificatePath -CertStoreLocation 'Cert:\LocalMac
 Invoke-WebRequest -Uri "$baseUrl/NetLock-RMM-Agent-$Architecture.exe" -OutFile $installerPath
 Unblock-File -LiteralPath $installerPath
 
+$signature = Get-AuthenticodeSignature -LiteralPath $installerPath
+if ($signature.Status -ne 'Valid') {
+    throw "Refusing to run $installerPath: Authenticode status is $($signature.Status)."
+}
+
+Write-Host "Verified Authenticode signer: $($signature.SignerCertificate.Subject)"
+
 $arguments = @()
 if ($Hidden) {
     $arguments += '--hidden'

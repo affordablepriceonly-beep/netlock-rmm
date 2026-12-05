@@ -5,6 +5,12 @@
 
 ## 1. Root Cause Analysis
 
+> **Current repository status:** The Windows EXE downloads do not contain an embedded
+> Authenticode signature. Importing the public certificate can establish trust for a
+> managed internal deployment, but it does not remove SmartScreen reputation warnings
+> for public or unmanaged downloads. An organization should use an OV or EV
+> certificate issued by a public CA and sign every Windows EXE before publication.
+
 ### 1.1 The Chain of Trust Failure
 
 When a user downloads `NetLockAgent.exe` via a browser (Edge, Chrome, Firefox), Windows applies a **Mark-of-the-Web (MOTW)** Alternate Data Stream (ADS) named `Zone.Identifier` to the file. This stream contains metadata indicating the file originated from the **Internet Zone (Zone 3)**.

@@ -1,0 +1,87 @@
+name: Build & Sign NetLock RMM Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g., 1.2.3)'
+        required: true
+        type: string
+      sign:
+        description: 'Sign binaries with DigiCert KeyLocker'
+        required: false
+        type: boolean
+        default: true
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@4d6c5af495a7e3c0e8f8c9b5c6d7e8f9a0b1c2d3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build NetLock Agent (x64)
+        run: |
+          dotnet publish src/NetLockAgent/NetLockAgent.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -o ./artifacts/win-x64
+
+      - name: Build NetLock Agent (arm64)
+        run: |
+          dotnet publish src/NetLockAgent/NetLockAgent.csproj -c Release -r win-arm64 --self-contained true -p:PublishSingleFile=true -p:PublishTrimmed=true -o ./artifacts/win-arm64
+
+      - name: Verify builds
+        run: |
+          ls -la ./artifacts/win-x64/NetLockAgent.exe
+          ls -la ./artifacts/win-arm64/NetLockAgent.exe
+
+      - name: Upload unsigned artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: unsigned-windows
+          path: |
+            artifacts/win-x64/NetLockAgent.exe
+            artifacts/win-arm64/NetLockAgent.exe
+          retention-days: 1
+
+  sign-windows:
+    needs: build-windows
+    if: ${{ github.event.inputs.sign == 'true' || github.event_name == 'release' }}
+    uses: ./.github/workflows/code-sign-windows.yml
+    secrets: inherit
+    with:
+      artifact-name: 'unsigned-windows'
+      filename-pattern: '*.exe'
+      upload-name: 'signed-windows'
+      attest: true
+
+  create-release:
+    needs: [build-windows, sign-windows]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download signed artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: signed-windows
+          path: ./signed
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@de2c0eb89de2a093876385947365aca7b0e5f844
+        with:
+          files: |
+            ./signed/NetLockAgent.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

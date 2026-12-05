@@ -1,0 +1,112 @@
+name: Code Sign Windows Binaries with DigiCert KeyLocker
+
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        description: 'Name of the artifact to download (unsigned binaries)'
+        required: true
+        type: string
+      filename-pattern:
+        description: 'Glob pattern for files to sign (relative to artifact root)'
+        required: false
+        default: '*.exe'
+        type: string
+      upload-name:
+        description: 'Name of the artifact to upload (signed binaries)'
+        required: false
+        default: 'signed-windows'
+        type: string
+      attest:
+        description: 'Whether to run attestation on signed binaries'
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      DIGICERT_KEYLOCKER_CERTIFICATE:
+        required: true
+      DIGICERT_KEYLOCKER_PASSWORD:
+        required: true
+      DIGICERT_KEYLOCKER_HOST_URL:
+        required: true
+      DIGICERT_API_KEY:
+        required: true
+      DIGICERT_KEYLOCKER_CERTIFICATE_FINGERPRINT:
+        required: true
+
+permissions: {}
+
+jobs:
+  code-sign-windows:
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+    runs-on: windows-2022
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a
+        with:
+          egress-policy: audit
+
+      - name: Download unsigned artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: ${{ inputs.artifact-name }}
+
+      - name: Setup certificate
+        run: |
+          echo "${{ secrets.DIGICERT_KEYLOCKER_CERTIFICATE }}" | base64 --decode > D:\Certificate_pkcs12.p12
+          openssl pkcs12 -in D:\Certificate_pkcs12.p12 -nodes -passin pass:${{ secrets.DIGICERT_KEYLOCKER_PASSWORD }} | openssl x509 -noout -subject
+        shell: bash
+
+      - name: Set environment variables
+        run: |
+          echo "SM_HOST=${{ secrets.DIGICERT_KEYLOCKER_HOST_URL }}" >> $GITHUB_ENV
+          echo "SM_API_KEY=${{ secrets.DIGICERT_API_KEY }}" >> $GITHUB_ENV
+          echo "SM_CLIENT_CERT_FILE=D:\Certificate_pkcs12.p12" >> $GITHUB_ENV
+          echo "SM_CLIENT_CERT_PASSWORD=${{ secrets.DIGICERT_KEYLOCKER_PASSWORD }}" >> $GITHUB_ENV
+          echo "C:\Program Files (x86)\Windows Kits\10\App Certification Kit" >> $GITHUB_PATH
+          echo "C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools" >> $GITHUB_PATH
+          echo "C:\Program Files\DigiCert\DigiCert Keylocker Tools" >> $GITHUB_PATH
+        shell: bash
+
+      - name: Download Keylocker KSP
+        run: |
+          curl https://one.digicert.com/signingmanager/api-ui/v1/releases/Keylockertools-windows-x64.msi/download -H "x-api-key:%SM_API_KEY%" --fail-with-body -o Keylockertools-windows-x64.msi
+        shell: cmd
+
+      - name: Install Keylocker KSP
+        run: |
+          msiexec /i Keylockertools-windows-x64.msi /quiet /qn
+          smksp_registrar.exe list
+          smctl.exe keypair ls
+          C:\Windows\System32\certutil.exe -csp "DigiCert Signing Manager KSP" -key -user
+        shell: cmd
+
+      - name: Certificate Sync
+        run: |
+          smctl windows certsync
+        shell: cmd
+
+      - name: Sign binaries
+        run: |
+          for %%F in (${{ inputs.filename-pattern }}) do (
+            echo Signing %%F...
+            signtool.exe sign /v /sha1 ${{ secrets.DIGICERT_KEYLOCKER_CERTIFICATE_FINGERPRINT }} /tr http://timestamp.digicert.com /td SHA256 /fd SHA256 /d "NetLock RMM Agent" /du "https://netlock.example.com" "%%F"
+            signtool.exe verify /v /pa "%%F"
+          )
+        shell: cmd
+
+      - name: Attest binaries
+        if: ${{ inputs.attest }}
+        continue-on-error: true
+        uses: actions/attest-build-provenance@619dbb2e03e0189af0c55118e7d3c5e129e99726
+        with:
+          subject-path: ${{ inputs.filename-pattern }}
+
+      - name: Upload signed artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ${{ inputs.upload-name }}
+          path: ${{ inputs.filename-pattern }}
